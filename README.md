@@ -6,16 +6,12 @@ A simple 8-bit, bus-based CPU datapath and control unit built in **Logisim-evolu
 - Requires: [Logisim-evolution](https://github.com/logisim-evolution/logisim-evolution) 3.8.0 or newer
 - Libraries used: Wiring, Gates, Plexers, Arithmetic, Memory, I/O, TTL, TCL, Base, BFH-Praktika, Input/Output-Extra, Soc
 
-> **Note:** The pins in this project are unlabeled, so the descriptions below are based on the structure of each circuit (component types, widths and wiring). Pin roles marked *(inferred)* should be checked against the schematic.
-
 ## Getting started
 
 1. Open `MyCpu.circ` in Logisim-evolution.
 2. In the Explorer pane, double-click a circuit to view it.
 3. The top-level CPU is **`control_unit`**. Open it to see the instruction register, decoder, step counter, register file, ALU and the internal data bus.
 4. Enable the clock with **Simulate → Ticks Enabled** (or use **Ctrl+K** for manual ticks).
-
-> The circuit named `main` (the project's default "main" circuit) is the **8-bit register** used as a building block by the other circuits, not the whole CPU.
 
 ## Circuit overview
 
@@ -88,8 +84,6 @@ Example encoding (the layout only, not a documented opcode):
                        └─────────────┘   DEST (13-11) ──┴─► threeChannelMux ──► read address
                                          OP   (15-14) ──► 2-bit demux ──► ALU mode / control
 ```
-
-> The field boundaries come from tracing the wires, since the pins and signals have no labels in the schematic. The mapping from OP values to named operations isn't labeled in the project, so check it against the schematic before relying on it.
 
 ## `control_unit` in more detail
 
