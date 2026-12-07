@@ -52,6 +52,45 @@ control_unit
 
 `EightBitAdder` is included in the project but is not instantiated by `control_unit`; `AdderSubtractor` is the adder that is used.
 
+## Instruction format
+
+The CPU takes a **16-bit instruction** on the 16 input pins of `control_unit`. The pins are loaded into `instruction_register`, then split into four fields:
+
+```
+  bit:   15 14 │ 13 12 11 │ 10  9  8 │  7  6  5  4  3  2  1  0
+        ┌──────┼──────────┼──────────┼──────────────────────────┐
+        │  OP  │   DEST   │   SRC    │          VALUE           │
+        └──────┴──────────┴──────────┴──────────────────────────┘
+         2 bits   3 bits     3 bits             8 bits
+```
+
+| Field | Bits | Width | Where it goes in `control_unit` |
+|---|---|---|---|
+| **OP** | 15–14 | 2 | Feeds a 2-bit demultiplexer that decodes the operation. One decoded output drives the `AdderSubtractor` mode pin (add/subtract). *(inferred)* |
+| **DEST** | 13–11 | 3 | Register-file **write address**: picks which of the 8 registers in `all_memory` is written. It is also one of the two inputs of `threeChannelMux`. |
+| **SRC** | 10–8 | 3 | Register-file **read address**: picks which register is read onto the bus. It is the other input of `threeChannelMux`, which chooses between SRC and DEST for the read address. *(inferred)* |
+| **VALUE** | 7–0 | 8 | Immediate/constant byte. Goes through an `enabler` onto the 8-bit internal data bus, and also into an 8-input OR gate used by the decoder. |
+
+Bit numbering follows the input pin order on `control_unit`: the top pin is bit 0 (least significant) and the bottom pin is bit 15.
+
+Example encoding (the layout only, not a documented opcode):
+
+```
+  OP  DEST  SRC   VALUE
+  10  011   001   0010 1010      =  0x992A
+       R3    R1       42
+```
+
+```
+                       ┌─────────────┐   VALUE (7-0) ──► enabler ──► data bus
+ 16-bit instruction ──►│ instruction │   DEST (13-11) ──► register-file write address
+                       │  register   │──►SRC  (10-8)  ──┐
+                       └─────────────┘   DEST (13-11) ──┴─► threeChannelMux ──► read address
+                                         OP   (15-14) ──► 2-bit demux ──► ALU mode / control
+```
+
+> The field boundaries come from tracing the wires, since the pins and signals have no labels in the schematic. The mapping from OP values to named operations isn't labeled in the project, so check it against the schematic before relying on it.
+
 ## `control_unit` in more detail
 
 Inputs:
