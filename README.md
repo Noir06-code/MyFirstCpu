@@ -41,7 +41,7 @@ control_unit
 │   └── main ×2            (high/low byte)
 ├── cnter                  (step counter)
 ├── threeChannelMux
-├── enabler ×4             (bus drivers)
+├── enabler ×3             (bus drivers: instruction fields, register-file output, ALU result)
 ├── all_memory             (register file)
 │   └── main ×8
 ├── main ×2                (additional 8-bit registers, e.g. accumulator / temporary)
@@ -62,8 +62,8 @@ Inputs:
 Main sections:
 - **IR section**: the instruction register (`instruction_register`) holds the current instruction. An 8-input OR gate and a 2-bit demultiplexer are used in decoding.
 - **Decoder / sequencer**: AND/NOR/NOT/OR gate logic combined with the 3-bit `cnter` produces the control signals (register load, bus enable, ALU mode) for each step.
-- **Internal data bus**: an 8-bit bus (labeled "Internal Data Bus" in the schematic) shared by the register file, working registers and ALU through `enabler` tri-state drivers.
-- **Register file**: `all_memory` with 8 general-purpose 8-bit registers.
+- **Internal data bus**: an 8-bit bus (labeled "Internal Data Bus" in the schematic) shared by the register file, working registers and ALU. Three `enabler` tri-state drivers put data onto the bus (instruction fields, register-file output and ALU result); other blocks read from the bus directly.
+- **Register file**: `all_memory` with 8 general-purpose 8-bit registers. Its write-data inputs connect directly to the internal bus (there is no enabler on the input side), and its read output is driven back onto the bus through an `enabler`.
 - **ALU**: `AdderSubtractor` fed by two 8-bit `main` registers, with its result driven back onto the bus through an `enabler`.
 
 ## Building blocks, bottom-up
